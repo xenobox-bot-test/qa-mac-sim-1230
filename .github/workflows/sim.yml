@@ -1,0 +1,45 @@
+name: Simulator
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        required: true
+        default: xcode-27
+      job:
+        type: choice
+        options: [services, typing]
+        default: services
+      shards:
+        default: "[1]"
+      boots:
+        default: "10"
+      at_once:
+        default: "1"
+permissions:
+  contents: read
+jobs:
+  sim:
+    name: ${{ inputs.job }} ${{ inputs.runner }} ${{ matrix.shard }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.at_once) }}
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/setup.sh
+      - if: inputs.job == 'services'
+        run: bash scripts/services.sh
+      - if: inputs.job == 'typing'
+        env:
+          BOOTS: ${{ inputs.boots }}
+        run: bash scripts/typing.sh "$BOOTS"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: out-${{ inputs.job }}-${{ matrix.shard }}
+          path: out
