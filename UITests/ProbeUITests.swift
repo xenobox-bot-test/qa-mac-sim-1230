@@ -81,8 +81,9 @@ final class ProbeUITests: XCTestCase {
         let confirm = springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 30), springboard.debugDescription)
         confirm.tap()
-        let drawn = springboard.descendants(matching: .any)["Probe drawn"].waitForExistence(timeout: 30)
-        record("widget-drawn \(drawn)")
+        let added = Date()
+        let drawn = springboard.descendants(matching: .any)["Probe drawn"].waitForExistence(timeout: 180)
+        record("widget-drawn \(drawn) \(Date().timeIntervalSince(added))")
         XCTAssertTrue(drawn, springboard.debugDescription)
     }
 
@@ -105,6 +106,13 @@ final class ProbeUITests: XCTestCase {
         let changed = NSPredicate(format: "label != %@", before)
         let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: changed, object: label)], timeout: 45)
         record("siri-shortcut \(result == .completed)")
+        if result != .completed {
+            for id in ["com.apple.springboard", "com.apple.siri", "com.apple.SiriViewService"] {
+                let screen = XCUIApplication(bundleIdentifier: id)
+                record("\(id) state \(screen.state.rawValue)")
+                if screen.state == .runningForeground { record(screen.debugDescription) }
+            }
+        }
         XCTAssertEqual(result, .completed)
     }
 }

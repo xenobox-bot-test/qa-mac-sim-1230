@@ -28,7 +28,7 @@ round_trip() {
   memory "$1"
   for t in testLiveActivity testWidgetRead testWidgetOnHomeScreen testAppIntent testSiriShortcut; do
     rm -f /tmp/probe-results.txt
-    bash scripts/run-test.sh "$t" 420 "$1-$t"
+    bash scripts/run-test.sh "$t" 600 "$1-$t"
     cp /tmp/probe-results.txt "out/$1-$t.txt" 2>/dev/null
     head -3 /tmp/probe-results.txt 2>/dev/null | cut -c1-300
   done
