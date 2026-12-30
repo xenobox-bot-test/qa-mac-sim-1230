@@ -3,6 +3,8 @@ set -uo pipefail
 DD="$HOME/Library/Developer/Xcode/DerivedData"
 NEW=b2db3033fbf67a97b54d25d6dac2df8a029b26b1
 mkdir -p "$DD" out
+DD=$(cd -P "$DD" && pwd)
+echo "derived data folder $DD"
 df -g "$DD" | tail -1
 cd "$RUNNER_TEMP"
 rm -rf app packages
@@ -39,6 +41,7 @@ for mode in $ORDER; do
   git checkout -q "$NEW"
   build "$mode" branch-back
   find "$DD" -mindepth 1 -maxdepth 1 ! -name CompilationCache.noindex -exec rm -rf {} +
+  if ls -d "$DD"/IceCubesApp-* 2>/dev/null; then echo "the folder is still there"; exit 1; fi
   build "$mode" folder-deleted
 done
 find "$DD" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
