@@ -17,7 +17,12 @@ def record(udid):
     with open(path, "rb") as file:
         saved = plistlib.load(file)
     last = saved.get("DMLastMigrationResults", {})
-    return {"success": last.get("success"), "build": last.get("buildVersion"), "saved_keys": sorted(saved), "last": last}
+    plugins = saved.get("DMMigrationPluginResults", {})
+    rows = plugins.items() if isinstance(plugins, dict) else enumerate(plugins)
+    short = {str(name): [value for key, value in sorted(row.items()) if isinstance(value, (str, int, float, bool))] if isinstance(row, dict) else repr(row)[:200] for name, row in rows}
+    odd = {name: row for name, row in short.items() if "DidFinishWithSuccess" not in json.dumps(row, default=str)}
+    one = next(iter(plugins.items() if isinstance(plugins, dict) else enumerate(plugins)), None)
+    return {"success": last.get("success"), "build": last.get("buildVersion"), "system": saved.get("LastSystemVersion"), "disposition": saved.get("DMUserDataDisposition"), "kind": type(plugins).__name__, "plugins": len(short), "not_successful": odd, "sample": one}
 
 
 def brief(saved):
@@ -55,17 +60,19 @@ def lasting(tag, name, runtime):
 listed = json.loads(simctl("list", "devices", "available", "-j")[1])["devices"]
 runtimes = sorted(key for key in listed if ".iOS-" in key)
 print(subprocess.run("sw_vers; xcodebuild -version; sysctl -n hw.ncpu hw.memsize", shell=True, capture_output=True, text=True).stdout, flush=True)
-if PART == "old":
-    for runtime in runtimes:
-        for device in listed[runtime]:
+def runtime(version):
+    return next(key for key in runtimes if key.endswith(version))
+
+
+if PART == "image":
+    for key in runtimes:
+        for device in listed[key]:
             saved = record(device["udid"])
-            print("IMAGE", runtime.split(".")[-1], device["name"], device["state"], saved.get("record"), saved.get("success"), saved.get("build"), saved.get("saved_keys"), flush=True)
-    old = next(key for key in runtimes if key.endswith("iOS-26-5"))
-    lasting("17-old", "iPhone 17", old)
-    lasting("air-old", "iPhone Air", old)
+            print("IMAGE", key.split(".")[-1], device["name"], device["state"], saved.get("record"), saved.get("success"), saved.get("build"), saved.get("plugins"), json.dumps(saved.get("not_successful"), default=str)[:900], flush=True)
+    lasting("17-old", "iPhone 17", runtime("iOS-26-5"))
+elif PART == "air":
+    lasting("air-old", "iPhone Air", runtime("iOS-26-5"))
+    lasting("air-new", "iPhone Air", runtime("iOS-27-2"))
 else:
-    new = next(key for key in runtimes if key.endswith("iOS-27-2"))
-    lasting("17-new", "iPhone 17", new)
-    lasting("air-new", "iPhone Air", new)
     duo = [key for key in runtimes if any("Duo" in device["name"] for device in listed[key])]
-    lasting("duo", "iPhone Duo", duo[-1] if duo else new)
+    lasting("duo", "iPhone Duo", duo[-1] if duo else runtime("iOS-27-2"))
