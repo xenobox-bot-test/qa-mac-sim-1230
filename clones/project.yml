@@ -1,0 +1,32 @@
+name: CloneProbe
+options:
+  bundleIdPrefix: dev.xenobox.clones
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  CloneProbe:
+    type: application
+    platform: iOS
+    sources: [App]
+  CloneProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: CloneProbe
+schemes:
+  CloneProbe:
+    build:
+      targets:
+        CloneProbe: all
+        CloneProbeUITests: [test]
+    test:
+      targets:
+        - name: CloneProbeUITests
+          parallelizable: true
