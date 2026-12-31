@@ -4,7 +4,7 @@ on:
     inputs:
       job:
         type: choice
-        options: [shop, shopcmp, shopfast, shopdl, shopwarm, lan]
+        options: [shop, shopcmp, shopfast, shopdl, shopwarm, warnqa, lan]
         default: shop
       runner:
         default: xenobox-macos-latest
@@ -29,6 +29,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ inputs.xcode }}.app/Contents/Developer
       IOS: ${{ matrix.item }}
+      PREFLIGHT: ${{ secrets.PREFLIGHT }}
     steps:
       - uses: actions/checkout@v7
       - run: bash scripts/${{ inputs.job }}.sh
