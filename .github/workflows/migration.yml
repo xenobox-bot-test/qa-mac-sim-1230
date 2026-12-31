@@ -8,12 +8,12 @@ jobs:
   probe:
     name: ${{ matrix.part }}
     runs-on: xenobox-macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
-        part: [image, air, duo]
+        part: [image]
     steps:
       - uses: actions/checkout@v7
       - run: python3 -u scripts/migration.py ${{ matrix.part }}

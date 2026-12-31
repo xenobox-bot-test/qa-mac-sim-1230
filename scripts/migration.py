@@ -74,7 +74,9 @@ if PART == "image":
         for device in listed[key]:
             saved = record(device["udid"])
             print("IMAGE", key.split(".")[-1], device["name"], device["state"], size(device["udid"]), saved.get("record"), saved.get("success"), saved.get("build"), saved.get("plugins"), json.dumps(saved.get("not_successful"), default=str)[:900], flush=True)
+    lasting("air-new", "iPhone Air", runtime("iOS-27-2"))
     lasting("17-old", "iPhone 17", runtime("iOS-26-5"))
+    lasting("air-old", "iPhone Air", runtime("iOS-26-5"))
 elif PART == "air":
     lasting("air-old", "iPhone Air", runtime("iOS-26-5"))
     lasting("air-new", "iPhone Air", runtime("iOS-27-2"))
