@@ -4,7 +4,7 @@ on:
     inputs:
       job:
         type: choice
-        options: [shop, shopcmp, shopfast, lan]
+        options: [shop, shopcmp, shopfast, shopdl, lan]
         default: shop
       runner:
         default: xenobox-macos-latest
