@@ -21,6 +21,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.xenobox.probe
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Shows the simulated place
     dependencies:
       - target: ProbeWidget
   ProbeWidget:
