@@ -30,6 +30,10 @@ def brief(saved):
     return text[:6000]
 
 
+def size(udid):
+    return subprocess.run(["du", "-sk", f"{HOME}/{udid}"], capture_output=True, text=True).stdout.split()[0] + " KB"
+
+
 def show(tag, udid):
     print("RECORD", tag, udid, brief(record(udid)), flush=True)
 
@@ -40,6 +44,7 @@ def boot(tag, udid):
     code, said, secs = simctl("spawn", udid, "launchctl", "list")
     print("SPAWN", tag, "exit", code, "secs", secs, flush=True)
     simctl("shutdown", udid)
+    print("SIZE", tag, size(udid), flush=True)
     show(tag, udid)
 
 
@@ -68,7 +73,7 @@ if PART == "image":
     for key in runtimes:
         for device in listed[key]:
             saved = record(device["udid"])
-            print("IMAGE", key.split(".")[-1], device["name"], device["state"], saved.get("record"), saved.get("success"), saved.get("build"), saved.get("plugins"), json.dumps(saved.get("not_successful"), default=str)[:900], flush=True)
+            print("IMAGE", key.split(".")[-1], device["name"], device["state"], size(device["udid"]), saved.get("record"), saved.get("success"), saved.get("build"), saved.get("plugins"), json.dumps(saved.get("not_successful"), default=str)[:900], flush=True)
     lasting("17-old", "iPhone 17", runtime("iOS-26-5"))
 elif PART == "air":
     lasting("air-old", "iPhone Air", runtime("iOS-26-5"))
