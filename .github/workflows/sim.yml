@@ -2,44 +2,34 @@ name: Simulator
 on:
   workflow_dispatch:
     inputs:
-      runner:
-        required: true
-        default: xcode-27
       job:
         type: choice
-        options: [services, typing]
-        default: services
-      shards:
-        default: "[1]"
-      boots:
-        default: "10"
+        options: [shop, lan]
+        default: shop
+      items:
+        default: '["26.5", "27.2"]'
       at_once:
-        default: "1"
+        default: "2"
 permissions:
   contents: read
 jobs:
-  sim:
-    name: ${{ inputs.job }} ${{ inputs.runner }} ${{ matrix.shard }}
-    runs-on: ${{ inputs.runner }}
+  measure:
+    name: ${{ inputs.job }} ${{ matrix.item }}
+    runs-on: xenobox-macos-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.at_once) }}
       matrix:
-        shard: ${{ fromJSON(inputs.shards) }}
+        item: ${{ fromJSON(inputs.items) }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      IOS: ${{ matrix.item }}
     steps:
       - uses: actions/checkout@v7
-      - run: bash scripts/setup.sh
-      - if: inputs.job == 'services'
-        run: bash scripts/services.sh
-      - if: inputs.job == 'typing'
-        env:
-          BOOTS: ${{ inputs.boots }}
-        run: bash scripts/typing.sh "$BOOTS"
+      - run: bash scripts/${{ inputs.job }}.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: out-${{ inputs.job }}-${{ matrix.shard }}
+          name: out-${{ inputs.job }}-${{ matrix.item }}
           path: out
