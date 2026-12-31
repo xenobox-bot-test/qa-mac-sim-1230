@@ -5,8 +5,11 @@ import WidgetKit
 
 @main
 struct ProbeApp: App {
+    @UIApplicationDelegateAdaptor(PushDelegate.self) private var push
     var body: some Scene {
-        WindowGroup { ProbeView() }
+        WindowGroup {
+            if CommandLine.arguments.contains("-services") { ServicesView() } else { ProbeView() }
+        }
     }
 }
 

@@ -7,12 +7,14 @@ on:
         default: xcode-27
       job:
         type: choice
-        options: [services, typing]
+        options: [services, typing, load, diagnose]
         default: services
       shards:
         default: "[1]"
       boots:
         default: "10"
+      mode:
+        default: as-is
       at_once:
         default: "1"
 permissions:
@@ -38,6 +40,13 @@ jobs:
         env:
           BOOTS: ${{ inputs.boots }}
         run: bash scripts/typing.sh "$BOOTS"
+      - if: inputs.job == 'load'
+        env:
+          BOOTS: ${{ inputs.boots }}
+          MODE: ${{ inputs.mode }}
+        run: bash scripts/load.sh
+      - if: inputs.job == 'diagnose'
+        run: bash scripts/diagnose.sh
       - if: always()
         uses: actions/upload-artifact@v7
         with:

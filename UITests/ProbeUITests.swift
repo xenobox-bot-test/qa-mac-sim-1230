@@ -14,6 +14,47 @@ final class ProbeUITests: XCTestCase {
         try? (old + line + "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
+    private func waits(_ element: XCUIElement, _ format: String, _ value: String, _ seconds: TimeInterval) -> Bool {
+        let wanted = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, value), object: element)
+        return XCTWaiter().wait(for: [wanted], timeout: seconds) == .completed
+    }
+
+    func testWebView() {
+        app.launchArguments = ["-services"]
+        app.launch()
+        XCTAssertTrue(app.webViews.staticTexts["web ok"].waitForExistence(timeout: 60))
+    }
+
+    func testLocation() {
+        app.launchArguments = ["-services"]
+        app.launch()
+        app.buttons["Start location"].tap()
+        XCTAssertTrue(waits(app.staticTexts["location"], "label == %@", "location 37.3", 60), app.staticTexts["location"].label)
+    }
+
+    func testPush() {
+        app.launchArguments = ["-services"]
+        app.launch()
+        app.buttons["Ask push"].tap()
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 20) { allow.tap() }
+        XCTAssertTrue(waits(app.staticTexts["asked"], "label == %@", "ask true", 30), app.staticTexts["asked"].label)
+        record("push-ready")
+        XCTAssertTrue(waits(app.staticTexts["push"], "label == %@", "push arrived", 90), app.staticTexts["push"].label)
+    }
+
+    func testFails() {
+        app.launch()
+        XCTFail("failure asked for by the measurement")
+    }
+
+    func testRuntimeWarning() {
+        app.launchArguments = ["-services"]
+        app.launch()
+        app.buttons["Warn"].tap()
+        XCTAssertTrue(app.staticTexts["noise 1"].waitForExistence(timeout: 30))
+    }
+
     func testTyping() {
         let text = "hello simulator"
         app.launch()
