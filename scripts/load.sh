@@ -29,8 +29,10 @@ done
 xcrun simctl spawn "$UDID" launchctl print system > out/launchctl.txt 2>&1
 xcrun simctl spawn "$UDID" launchctl print-disabled system > out/print-disabled.txt 2>&1
 xcrun simctl location "$UDID" set 37.3349,-122.0090
-xcrun simctl privacy "$UDID" grant location dev.xenobox.probe
-for t in testWebView testLocation; do bash scripts/run-test.sh "$t" 600 "$MODE-$t"; done
+bash scripts/run-test.sh testWebView 600 "$MODE-testWebView"
+xcrun simctl install "$UDID" "$(ls -d build/Build/Products/*/Probe.app | head -1)"
+xcrun simctl privacy "$UDID" grant location dev.xenobox.probe; echo "grant exit=$?"
+bash scripts/run-test.sh testLocation 600 "$MODE-testLocation"
 rm -f /tmp/probe-results.txt
 echo '{"aps":{"alert":{"title":"Probe","body":"arrived"}}}' > /tmp/push.json
 ( for i in $(seq 1 300); do if grep -q push-ready /tmp/probe-results.txt 2>/dev/null; then xcrun simctl push "$UDID" dev.xenobox.probe /tmp/push.json; exit; fi; sleep 1; done ) &

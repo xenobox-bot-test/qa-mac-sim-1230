@@ -36,6 +36,10 @@ final class Locator: NSObject, CLLocationManagerDelegate {
         Seen.shared.location = String(format: "location %.1f", place.coordinate.latitude)
     }
 
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways { manager.startUpdatingLocation() }
+    }
+
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Seen.shared.location = "location error \(error)"
     }
@@ -54,7 +58,7 @@ struct WebPage: UIViewRepresentable {
 struct ServicesView: View {
     @ObservedObject private var seen = Seen.shared
     @State private var asked = "ask idle"
-    private let locator = Locator()
+    @State private var locator = Locator()
 
     var body: some View {
         VStack(spacing: 20) {

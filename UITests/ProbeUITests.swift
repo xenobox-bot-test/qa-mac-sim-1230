@@ -29,6 +29,8 @@ final class ProbeUITests: XCTestCase {
         app.launchArguments = ["-services"]
         app.launch()
         app.buttons["Start location"].tap()
+        let allow = springboard.buttons["Allow While Using App"]
+        if allow.waitForExistence(timeout: 10) { allow.tap() }
         XCTAssertTrue(waits(app.staticTexts["location"], "label == %@", "location 37.3", 60), app.staticTexts["location"].label)
     }
 
