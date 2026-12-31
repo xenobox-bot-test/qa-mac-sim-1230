@@ -1,0 +1,49 @@
+name: Batch 10 production proof
+on:
+  push:
+    branches: [batch10-proof]
+permissions:
+  contents: read
+jobs:
+  mac:
+    name: ${{ matrix.kind }} ${{ matrix.case }}
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { kind: tap, case: "1" }
+          - { kind: tap, case: "2" }
+          - { kind: tap, case: "3" }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare two new taps
+        if: matrix.kind == 'tap'
+        run: bash tap.sh prepare
+      - name: Install from the new tap
+        if: matrix.kind == 'tap'
+        run: brew install probe-one
+      - name: Trust only that formula
+        if: always() && matrix.kind == 'tap'
+        run: bash tap.sh trust
+      - name: Download the build
+        if: matrix.kind == 'artifact'
+        uses: ./.github/actions/replay
+        with:
+          case: ${{ matrix.case }}
+  read:
+    name: read with id-token
+    needs: mac
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 read.py
+        env:
+          KIND: tap

@@ -1,0 +1,9 @@
+name: Replay an artifact download error
+description: Ends the step with the error line actions/download-artifact prints
+inputs:
+  case:
+    description: timeout, eof or retries
+    required: true
+runs:
+  using: node24
+  main: main.js
