@@ -4,8 +4,12 @@ on:
     inputs:
       job:
         type: choice
-        options: [shop, lan]
+        options: [shop, shopcmp, lan]
         default: shop
+      runner:
+        default: xenobox-macos-latest
+      xcode:
+        default: "27.2"
       items:
         default: '["26.5", "27.2"]'
       at_once:
@@ -14,8 +18,8 @@ permissions:
   contents: read
 jobs:
   measure:
-    name: ${{ inputs.job }} ${{ matrix.item }}
-    runs-on: xenobox-macos-latest
+    name: ${{ inputs.job }} ${{ inputs.runner }} ${{ matrix.item }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -23,7 +27,7 @@ jobs:
       matrix:
         item: ${{ fromJSON(inputs.items) }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ inputs.xcode }}.app/Contents/Developer
       IOS: ${{ matrix.item }}
     steps:
       - uses: actions/checkout@v7
@@ -31,5 +35,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: out-${{ inputs.job }}-${{ matrix.item }}
+          name: out-${{ inputs.runner }}-${{ inputs.job }}-${{ matrix.item }}
           path: out

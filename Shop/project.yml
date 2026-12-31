@@ -27,6 +27,8 @@ targets:
       - Tests
       - path: Shop.storekit
         buildPhase: resources
+      - path: ShopFull.storekit
+        buildPhase: resources
     dependencies:
       - target: Shop
   ShopUITests:
@@ -35,6 +37,8 @@ targets:
     sources:
       - UITests
       - path: Shop.storekit
+        buildPhase: resources
+      - path: ShopFull.storekit
         buildPhase: resources
     dependencies:
       - target: Shop
